@@ -15,7 +15,7 @@ Firmwares built on one of these (for example RogueMaster on Unleashed) normally 
 
 ## What was checked
 
-- The app and the portal were built against the SDK of each firmware above with `ufbt`.
+- The app was built against the SDK of each firmware above with `ufbt`.
 - All functions the apps import exist in the API tables of these firmwares.
 - The NFC emulation was tested at a real portal on the **official 1.5.1** firmware.
 

@@ -4,7 +4,6 @@
 #include "helpers/sky_crypto.h"
 #include "helpers/sky_figure.h"
 #include "helpers/sky_nfc.h"
-#include "helpers/sky_portal.h" // CHANGED
 #include "helpers/sky_index.h" // CHANGED
 #include "helpers/sky_listener.h" // CHANGED: eigener Emulator ohne Firmware-Patch
 #include "helpers/sky_storage.h"
@@ -81,8 +80,6 @@ typedef enum {
     SkylandersCustomEventImportStep, // CHANGED
     SkylandersCustomEventExportStep, // CHANGED
     SkylandersCustomEventListPlay, // CHANGED: OK in der Skylanders-Liste = Detail-Ansicht der ersten Variante
-    SkylandersCustomEventActivateUsb, // CHANGED: Knopf USB in der Detail-Ansicht
-    SkylandersCustomEventEmulatePlus, // CHANGED: Knopf + auf dem NFC-Emulationsbildschirm
     SkylandersCustomEventIndexOptions, // CHANGED: Rechts in der Index-Liste: Scan, Import, Export
     SkylandersCustomEventHomeBase = 300, // CHANGED: 300 + Kachel (SkyHomeTile)
     SkylandersCustomEventGridBase = 3000, // CHANGED: 3000 + Eintrag im Raster
@@ -137,9 +134,6 @@ typedef struct {
     uint8_t index_nuid[4]; // CHANGED: UID der gewaehlten Kopie im Index
     const SkyMenuItem* menu_items; // CHANGED: aktuelles Menue (siehe skylanders_menu_show)
     uint8_t menu_count;
-    FuriString*
-        portal_paths; // CHANGED: Pfade der Figuren im USB-Portal, wenn Skylanders zum Hinzufuegen gestartet wurde
-    bool portal_handed_over; // CHANGED: das Portal wurde (wieder) gestartet
 
     SkyCategory category;
     uint16_t group_index;
@@ -203,7 +197,6 @@ void skylanders_menu_show(
 void skylanders_menu_leave(SkylandersApp* app);
 
 uint16_t skylanders_index_count(SkylandersApp* app); // CHANGED
-bool skylanders_usb_start(SkylandersApp* app); // CHANGED: Figur ans USB-Portal uebergeben
 
 bool skylanders_save_figure(SkylandersApp* app);
 

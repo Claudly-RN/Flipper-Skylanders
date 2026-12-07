@@ -308,7 +308,6 @@ void skylanders_menu_leave(SkylandersApp* app) {
     app->menu_count = 0;
 }
 
-// CHANGED: Knopf USB: Figur sichern, als .nfc an das Portal uebergeben und die App beenden (das Portal startet danach)
 // CHANGED: Zahl der verschiedenen Figuren im Index (gleiche ID und Variante zaehlen einmal, egal wie viele Kopien)
 uint16_t skylanders_index_count(SkylandersApp* app) {
     SkyIndexItem* items = malloc(sizeof(SkyIndexItem) * SKY_MAX_STORED);
@@ -323,18 +322,6 @@ uint16_t skylanders_index_count(SkylandersApp* app) {
     }
     free(items);
     return unique;
-}
-
-bool skylanders_usb_start(SkylandersApp* app) {
-    skylanders_format_name(app, app->name_buf, sizeof(app->name_buf));
-    skylanders_save_figure(app);
-    if(!sky_portal_launch(
-           app->storage, &app->figure, app->name_buf, furi_string_get_cstr(app->portal_paths))) {
-        return false;
-    }
-    app->portal_handed_over = true;
-    view_dispatcher_stop(app->view_dispatcher);
-    return true;
 }
 
 void skylanders_load_figure(SkylandersApp* app) {
@@ -492,7 +479,7 @@ static void skylanders_timer_callback(void* context) {
     view_dispatcher_send_custom_event(app->view_dispatcher, SkylandersCustomEventTick);
 }
 
-static SkylandersApp* skylanders_app_alloc(const char* args) {
+static SkylandersApp* skylanders_app_alloc(void) {
     SkylandersApp* app = malloc(sizeof(SkylandersApp));
     memset(app, 0, sizeof(SkylandersApp));
 
@@ -501,13 +488,6 @@ static SkylandersApp* skylanders_app_alloc(const char* args) {
     app->notifications = furi_record_open(RECORD_NOTIFICATION);
 
     sky_storage_init(app->storage);
-    // CHANGED: Start aus dem USB-Portal zum Hinzufuegen einer Figur: "add|<Pfad>|<Pfad>..." (dann nicht zurueckholen)
-    app->portal_paths = furi_string_alloc();
-    if(args && strncmp(args, "add|", 4) == 0) {
-        furi_string_set_str(app->portal_paths, args + 4);
-    } else {
-        sky_portal_sync(app->storage); // Spielstaende aus dem USB-Portal zurueckholen
-    }
 
     app->view_dispatcher = view_dispatcher_alloc();
     app->scene_manager = scene_manager_alloc(&skylanders_scene_handlers, app);
@@ -584,7 +564,6 @@ static void skylanders_app_free(SkylandersApp* app) {
 
     furi_timer_stop(app->timer);
     furi_timer_free(app->timer);
-    furi_string_free(app->portal_paths);
 
     if(app->sky_listener) { // CHANGED: eigener Emulator
         sky_listener_free(app->sky_listener);
@@ -637,21 +616,12 @@ static void skylanders_app_free(SkylandersApp* app) {
 }
 
 int32_t skylanders_app(void* p) {
-    SkylandersApp* app = skylanders_app_alloc((const char*)p);
+    UNUSED(p);
 
-    if(furi_string_empty(app->portal_paths)) {
-        scene_manager_next_scene(app->scene_manager, SkylandersSceneSplash);
-    } else {
-        // CHANGED: Hinzufuegen zum USB-Portal: ohne Start-Bild gleich ins Emulate-Menue
-        scene_manager_next_scene(app->scene_manager, SkylandersSceneHome);
-        scene_manager_next_scene(app->scene_manager, SkylandersSceneFolders);
-    }
+    SkylandersApp* app = skylanders_app_alloc();
+
+    scene_manager_next_scene(app->scene_manager, SkylandersSceneSplash);
     view_dispatcher_run(app->view_dispatcher);
-
-    // Abbruch beim Hinzufuegen: das Portal mit den bisherigen Figuren wieder starten
-    if(!furi_string_empty(app->portal_paths) && !app->portal_handed_over) {
-        sky_portal_open(furi_string_get_cstr(app->portal_paths));
-    }
 
     skylanders_app_free(app);
     return 0;

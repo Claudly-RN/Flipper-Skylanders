@@ -14,7 +14,6 @@ typedef struct SkyDetailView SkyDetailView;
 
 typedef enum {
     SkyDetailActionActivate, // NFC (bei viraya der einzige Knopf ACTIVATE)
-    SkyDetailActionUsb, // CHANGED: USB-Portal, kommt mit Schritt S4
     SkyDetailActionMore,
 } SkyDetailAction;
 
@@ -35,8 +34,6 @@ void sky_detail_set_lines(
     uint8_t count);
 
 void sky_detail_reset_scroll(SkyDetailView* instance);
-// CHANGED: Hinzufuegen-Modus (Figur zum USB-Portal hinzufuegen): NFC-Knopf entfaellt. Vor reset_scroll aufrufen.
-void sky_detail_set_add_mode(SkyDetailView* instance, bool add_mode);
 
 #ifdef __cplusplus
 }

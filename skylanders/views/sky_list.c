@@ -130,7 +130,7 @@ static void sky_list_draw(Canvas* canvas, void* model) {
         }
 
         if(m->button_style) {
-            // CHANGED: Menue-Zeilen als runde Knoepfe wie NFC, USB und More; der gewaehlte ist gefuellt
+            // CHANGED: Menue-Zeilen als runde Knoepfe wie NFC und More; der gewaehlte ist gefuellt
             if(selected) {
                 canvas_draw_rbox(canvas, 2, y, LIST_RIGHT - 3, LIST_ROW_H - 1, 3);
                 canvas_set_color(canvas, ColorWhite);

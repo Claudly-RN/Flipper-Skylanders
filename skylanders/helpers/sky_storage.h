@@ -15,8 +15,6 @@ extern "C" {
 #define SKY_SCANNED_FOLDER SKY_APP_FOLDER "/Eingelesen" // Figuren, die der Katalog nicht kennt
 #define SKY_EXPORT_FOLDER  SKY_APP_FOLDER "/Export" // .nfc-Dateien
 #define SKY_IMPORT_FOLDER  SKY_APP_FOLDER "/Import" // .nfc-Dateien zum Einlesen (kommt später)
-#define SKY_PORTAL_FOLDER \
-    SKY_APP_FOLDER "/Portal" // CHANGED: Figuren fuers USB-Portal (.nfc), werden zurueckgeholt
 #define SKY_INDEX_FOLDER \
     SKY_APP_FOLDER       \
     "/Index" // CHANGED: Archiv der echten Figuren (Import, Scan), getrennt von den Emulations-Figuren

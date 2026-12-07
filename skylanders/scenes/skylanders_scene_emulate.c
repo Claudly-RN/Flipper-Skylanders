@@ -50,12 +50,6 @@ static void skylanders_emulate_labels(SkylandersApp* app) {
     }
 }
 
-// CHANGED: Knopf + bei NFC: das Flipper-NFC emuliert nur eine Karte auf einmal (Swap-Haelften gehen ueber < >)
-static void skylanders_emulate_plus_pressed(void* context) {
-    SkylandersApp* app = context;
-    view_dispatcher_send_custom_event(app->view_dispatcher, SkylandersCustomEventEmulatePlus);
-}
-
 static void skylanders_emulate_swap_pressed(void* context) {
     SkylandersApp* app = context;
     view_dispatcher_send_custom_event(app->view_dispatcher, SkylandersCustomEventSwapToggle);
@@ -72,7 +66,6 @@ void skylanders_scene_emulate_on_enter(void* context) {
 
     skylanders_emulate_labels(app);
     sky_emulate_set_swap_callback(app->emulate, skylanders_emulate_swap_pressed, app);
-    sky_emulate_set_plus_callback(app->emulate, skylanders_emulate_plus_pressed, app);
 
     skylanders_emulate_start(app);
 
@@ -90,12 +83,6 @@ bool skylanders_scene_emulate_on_event(void* context, SceneManagerEvent event) {
     if(event.event == SkylandersCustomEventTick) {
         sky_emulate_tick(app->emulate);
         sky_emulate_set_auth_count(app->emulate, app->auth_count);
-        return true;
-    }
-
-    if(event.event == SkylandersCustomEventEmulatePlus) {
-        sky_emulate_show_notice(app->emulate, "Only 1 via NFC");
-        notification_message(app->notifications, &sequence_error);
         return true;
     }
 

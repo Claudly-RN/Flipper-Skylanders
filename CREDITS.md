@@ -8,11 +8,6 @@ Author: **Niels Peeren**, license GPL-3.0-or-later.
 
 The Skylanders app here is derived from it: the catalog of all 687 figures, the figure data format (`.sky`), the encryption and key handling, name and variant logic, and the original screens. Changes and additions are marked with `CHANGED:` comments in the code. The research behind the Skylanders tag format and the portal protocol is theirs.
 
-## Portal of Flipper
-Source: https://github.com/sanjay900/portal_of_flipper (version 1.3, commit `cfc775e`), originally by **bettse**. License GPL-3.0.
-
-`skylanders_portal/` is derived from it: the USB device, the portal commands and the token handling. Removed: the menus, the Xbox 360 mode and the file picker. Added: a single screen, start with figures passed by the main app, saving the progress back.
-
 ## Flipper firmware
 Source: https://github.com/flipperdevices/flipperzero-firmware, **Flipper Devices Inc.**, license GPL-3.0.
 

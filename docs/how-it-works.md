@@ -26,7 +26,3 @@ Everything it uses is exported by the official, Unleashed and Momentum firmware:
 
 - Value block commands (increment, decrement, restore, transfer) are not implemented; Skylanders do not use them.
 - There is no fallback that wakes a halted tag for readers that never send WUPA (for example phones). This emulator is meant for the Skylanders portal.
-
-## The USB portal
-
-`skylanders_portal` makes the Flipper a HID device that speaks the portal protocol (LED colors, tag queries, writes, audio). The main app writes the chosen figures as `.nfc` files to `apps_data/skylanders/Portal/` and starts the portal with their paths. When you leave the portal, the changed figures are written back to those files and the main app takes them over into your collection.

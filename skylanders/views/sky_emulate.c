@@ -83,12 +83,7 @@ static void sky_emulate_draw(Canvas* canvas, void* model) {
         canvas_draw_str_aligned(
             canvas, 64, 58, AlignCenter, AlignCenter, "< > other half   Back: stop");
     } else {
-        // CHANGED: Knopf + (OK): weitere Figur. Bei NFC nur eine Figur auf einmal, bei USB (Portal) mehrere.
-        canvas_draw_str_aligned(canvas, 2, 58, AlignLeft, AlignCenter, "Back: stop");
-        canvas_draw_rframe(canvas, 90, 53, 36, 11, 3);
-        canvas_draw_str_aligned(canvas, 102, 58, AlignCenter, AlignCenter, "OK");
-        canvas_draw_line(canvas, 112, 58, 118, 58);
-        canvas_draw_line(canvas, 115, 55, 115, 61);
+        canvas_draw_str_aligned(canvas, 64, 58, AlignCenter, AlignCenter, "Back: stop and save");
     }
 }
 
@@ -107,11 +102,6 @@ static bool sky_emulate_input(InputEvent* event, void* context) {
         return true;
     }
 
-    // CHANGED: Knopf "OK: add +" (auch mit Rechts und Unten): weitere Figur
-    if(event->key == InputKeyOk || event->key == InputKeyRight || event->key == InputKeyDown) {
-        if(instance->plus_callback) instance->plus_callback(instance->plus_context);
-        return true;
-    }
     return false;
 }
 

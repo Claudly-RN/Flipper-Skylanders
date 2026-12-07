@@ -9,7 +9,7 @@
 #define DETAIL_ROWS     (4)
 #define DETAIL_BTN_Y    (51)
 #define DETAIL_BTN_H    (12)
-#define DETAIL_BTN_N    (3) // CHANGED: Knoepfe NFC, USB, More
+#define DETAIL_BTN_N    (2) // CHANGED: Knoepfe NFC und More
 
 struct SkyDetailView {
     View* view;
@@ -23,8 +23,7 @@ typedef struct {
     const char (*values)[SKY_DETAIL_VALUE_LEN];
     uint8_t count;
     uint8_t scroll;
-    uint8_t focus; // CHANGED: 0 NFC, 1 USB, 2 More
-    bool add_mode; // CHANGED: Figur zum laufenden USB-Portal hinzufuegen (nur USB und More)
+    uint8_t focus; // CHANGED: 0 NFC, 1 More
 } SkyDetailModel;
 
 static void sky_detail_draw(Canvas* canvas, void* model) {
@@ -71,13 +70,12 @@ static void sky_detail_draw(Canvas* canvas, void* model) {
             (uint16_t)(m->count - DETAIL_ROWS + 1));
     }
 
-    // CHANGED: NFC, USB und More> sind runde Knoepfe; More> ist durch einen senkrechten Strich abgetrennt. Der gewaehlte Knopf ist gefuellt (weisse Schrift).
-    static const uint8_t btn_x[DETAIL_BTN_N] = {2, 40, 82};
-    static const uint8_t btn_w[DETAIL_BTN_N] = {36, 36, 42};
-    static const char* const btn_label[DETAIL_BTN_N] = {"NFC", "USB", "More>"};
-    static const char* const btn_label_add[DETAIL_BTN_N] = {"", "+ USB", "More>"};
-    canvas_draw_line(canvas, 78, DETAIL_BTN_Y + 1, 78, DETAIL_BTN_Y + DETAIL_BTN_H - 2);
-    for(uint8_t i = m->add_mode ? 1 : 0; i < DETAIL_BTN_N; i++) {
+    // CHANGED: NFC und More> sind runde Knoepfe; More> ist durch einen senkrechten Strich abgetrennt. Der gewaehlte Knopf ist gefuellt (weisse Schrift).
+    static const uint8_t btn_x[DETAIL_BTN_N] = {2, 66};
+    static const uint8_t btn_w[DETAIL_BTN_N] = {58, 58};
+    static const char* const btn_label[DETAIL_BTN_N] = {"NFC", "More>"};
+    canvas_draw_line(canvas, 62, DETAIL_BTN_Y + 1, 62, DETAIL_BTN_Y + DETAIL_BTN_H - 2);
+    for(uint8_t i = 0; i < DETAIL_BTN_N; i++) {
         const bool selected = (m->focus == i);
         if(selected) {
             canvas_draw_rbox(canvas, btn_x[i], DETAIL_BTN_Y, btn_w[i], DETAIL_BTN_H, 3);
@@ -91,7 +89,7 @@ static void sky_detail_draw(Canvas* canvas, void* model) {
             DETAIL_BTN_Y + DETAIL_BTN_H / 2,
             AlignCenter,
             AlignCenter,
-            m->add_mode ? btn_label_add[i] : btn_label[i]);
+            btn_label[i]);
         canvas_set_color(canvas, ColorBlack);
     }
 }
@@ -107,22 +105,20 @@ static bool sky_detail_input(InputEvent* event, void* context) {
         with_view_model(instance->view, SkyDetailModel * m, { focus = m->focus; }, false);
         if(instance->callback) {
             instance->callback(
-                (focus == 0) ? SkyDetailActionActivate :
-                (focus == 1) ? SkyDetailActionUsb :
-                               SkyDetailActionMore,
+                (focus == 0) ? SkyDetailActionActivate : SkyDetailActionMore,
                 instance->context);
         }
         return true;
     }
 
-    // CHANGED: Links und Rechts wechseln den Knopf (NFC, USB, More>)
+    // CHANGED: Links und Rechts wechseln den Knopf (NFC, More>)
     if(event->key == InputKeyLeft || event->key == InputKeyRight) {
         with_view_model(
             instance->view,
             SkyDetailModel * m,
             {
                 if(event->key == InputKeyRight && m->focus < DETAIL_BTN_N - 1) m->focus++;
-                if(event->key == InputKeyLeft && m->focus > (m->add_mode ? 1 : 0)) m->focus--;
+                if(event->key == InputKeyLeft && m->focus > 0) m->focus--;
             },
             true);
         return true;
@@ -215,14 +211,7 @@ void sky_detail_reset_scroll(SkyDetailView* instance) {
         SkyDetailModel * m,
         {
             m->scroll = 0;
-            m->focus = m->add_mode ?
-                           1 :
-                           0; // CHANGED: beim Oeffnen ist NFC gewaehlt (im Hinzufuegen-Modus USB)
+            m->focus = 0; // beim Oeffnen ist NFC gewaehlt
         },
         true);
-}
-
-void sky_detail_set_add_mode(SkyDetailView* instance, bool add_mode) {
-    furi_assert(instance);
-    with_view_model(instance->view, SkyDetailModel * m, { m->add_mode = add_mode; }, true);
 }

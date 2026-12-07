@@ -8,7 +8,6 @@ ADD_SCENE(skylanders, tools, Tools) // CHANGED
 ADD_SCENE(skylanders, info, Info) // CHANGED
 ADD_SCENE(skylanders, folders, Folders)
 ADD_SCENE(skylanders, game_select, GameSelect) // CHANGED
-ADD_SCENE(skylanders, soon, Soon) // CHANGED
 ADD_SCENE(skylanders, element_select, ElementSelect) // CHANGED
 ADD_SCENE(skylanders, groups, Groups)
 ADD_SCENE(skylanders, variants, Variants)
