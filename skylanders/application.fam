@@ -1,0 +1,26 @@
+App(
+    appid="skylanders",
+    name="Skylanders",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="skylanders_app",
+    stack_size=8 * 1024,
+    fap_category="NFC",
+    fap_icon="skylanders.png",
+    fap_icon_assets="images",
+    fap_description="Emulate, scan and manage Skylanders figures (NFC and USB portal)",
+    fap_author="Niels Peeren, Claudly-RN",
+    fap_weburl="https://github.com/Claudly-RN/Flipper-Skylanders",
+    fap_version="1.0",
+    sources=[
+        "skylanders.c",
+        "helpers/*.c",
+        "views/*.c",
+        "scenes/*.c",
+    ],
+    requires=[
+        "gui",
+        "storage",
+        "notification",
+        "dialogs",
+    ],
+)

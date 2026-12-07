@@ -1,0 +1,14 @@
+App(
+    appid="skylanders_portal",
+    name="Skylanders Portal",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="skylanders_portal_app",
+    stack_size=5 * 1024,
+    fap_category="USB",
+    fap_icon="portal_of_flipper.png",
+    fap_icon_assets="images",
+    fap_description="USB portal for Skylanders (based on Portal of Flipper)",
+    fap_author="sanjay900, Claudly-RN",
+    fap_weburl="https://github.com/Claudly-RN/Flipper-Skylanders",
+    fap_version="1.0",
+)
