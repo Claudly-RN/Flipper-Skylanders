@@ -74,7 +74,7 @@ This project avoids it. The app contains its own MIFARE Classic emulator that pu
 | Official 1.5.1 | 88.2 | ✅ | NFC emulation at a real portal: **works, no flicker** |
 | Official 1.4.3 | 87.1 | ✅ | not yet |
 | Unleashed (dev) | 88.30 | ✅ | not yet |
-| Momentum (mntm-012) | 87.1 | ✅ | not yet |
+| Momentum (mntm-012) | 87.1 | ✅ | Tested on real portal: **works, no flicker** |
 
 Reports from other firmwares are welcome, please open an issue.
 
