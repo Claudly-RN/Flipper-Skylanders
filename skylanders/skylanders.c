@@ -165,6 +165,19 @@ bool skylanders_group_has_game(const SkyCatalogGroup* group, uint8_t game) {
     return false;
 }
 
+// CHANGED: Kachel Superchargers: nur die Fahrzeuge selbst (keine Pokale, keine Schurken-Fahrer).
+// Die Schurken-Fahrer (IDs 3440 bis 3469) sind im Katalog als Fahrzeug eingetragen, sind aber Figuren.
+#define SKY_SC_DRIVER_ID_MIN (3440U)
+#define SKY_SC_DRIVER_ID_MAX (3469U)
+
+bool skylanders_group_is_supercharger_vehicle(const SkyCatalogGroup* group) {
+    if(group->type != SkyTypeVehicle || !skylanders_group_has_game(group, SkyGameSuperchargers)) {
+        return false;
+    }
+    const SkyCatalogEntry* first = sky_catalog_entry_of(group, 0);
+    return first && !(first->id >= SKY_SC_DRIVER_ID_MIN && first->id <= SKY_SC_DRIVER_ID_MAX);
+}
+
 static int group_compare(const SkyCatalogGroup* a, const SkyCatalogGroup* b) {
     if(a->element != b->element) return (int)a->element - (int)b->element;
     return strcmp(sky_catalog_group_name(a), sky_catalog_group_name(b));
@@ -188,8 +201,7 @@ void skylanders_build_group_map(SkylandersApp* app) {
                 continue;
             }
         }
-        // CHANGED: Kachel Superchargers: nur Fahrzeuge und Pokale des Spiels Superchargers
-        if(superchargers && !skylanders_group_has_game(group, SkyGameSuperchargers)) continue;
+        if(superchargers && !skylanders_group_is_supercharger_vehicle(group)) continue;
         app->group_map[app->group_map_count++] = g;
     }
 

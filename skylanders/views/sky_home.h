@@ -15,7 +15,7 @@ typedef enum {
     SkyHomeTileArchive, // Import/Export
     SkyHomeTileTools,
     SkyHomeTileFavorites, // Favoriten
-    SkyHomeTileSuperchargers, // Superchargers: Fahrzeuge und Pokale (Liste im Items-Ordner)
+    SkyHomeTileSuperchargers, // Superchargers: nur Fahrzeuge (Liste im Items-Ordner)
     SkyHomeTileCount,
 } SkyHomeTile;
 

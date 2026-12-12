@@ -25,11 +25,11 @@ void skylanders_scene_home_on_enter(void* context) {
     sky_home_set_subtitle(app->home, SkyHomeTileEmulate, text);
     snprintf(text, sizeof(text), "%u", app->fav_count);
     sky_home_set_subtitle(app->home, SkyHomeTileFavorites, text);
-    // CHANGED: Zahl der Fahrzeuge und Pokale aus Superchargers (Spiel-Filter wie in der Liste)
+    // CHANGED: Zahl der Fahrzeuge aus Superchargers (gleicher Filter wie in der Liste)
     uint16_t sc_count = 0;
     for(uint16_t g = 0; g < sky_catalog_category_groups(SkyCategoryItems); g++) {
         const SkyCatalogGroup* group = sky_catalog_group(SkyCategoryItems, g);
-        if(group && skylanders_group_has_game(group, SkyGameSuperchargers)) sc_count += group->entry_count;
+        if(group && skylanders_group_is_supercharger_vehicle(group)) sc_count += group->entry_count;
     }
     snprintf(text, sizeof(text), "%u", sc_count);
     sky_home_set_subtitle(app->home, SkyHomeTileSuperchargers, text);
@@ -76,7 +76,7 @@ bool skylanders_scene_home_on_event(void* context, SceneManagerEvent event) {
         scene_manager_next_scene(app->scene_manager, SkylandersSceneFavorites);
         break;
     case SkyHomeTileSuperchargers:
-        // CHANGED: wie der Items-Ordner, nur mit Inhalten aus Superchargers
+        // CHANGED: wie der Items-Ordner, nur mit den Fahrzeugen aus Superchargers
         app->category = SkyCategoryItems;
         app->filter_superchargers = true;
         app->filter_game = SKY_FILTER_ALL;

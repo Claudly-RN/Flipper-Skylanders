@@ -124,7 +124,7 @@ typedef struct {
     void* import_state; // CHANGED: Zustand des Imports (skylanders_scene_import.c)
     uint8_t filter_game; // CHANGED: SKY_FILTER_ALL oder SkyGame
     uint8_t filter_element; // CHANGED: SKY_FILTER_ALL oder SkyElement
-    bool filter_superchargers; // CHANGED: Items-Liste nur mit Inhalten aus Skylanders Superchargers
+    bool filter_superchargers; // CHANGED: Items-Liste nur mit den Fahrzeugen aus Skylanders Superchargers
     bool game_first; // CHANGED: Einstellung: erst Spiel waehlen, dann Element
     uint16_t group_map
         [SKY_MAX_GROUPS]; // CHANGED: Liste der Gruppen in Anzeigereihenfolge (Position -> Gruppe)
@@ -215,6 +215,7 @@ void skylanders_scan_stored(SkylandersApp* app);
 // CHANGED: Liste der Gruppen der gewaehlten Kategorie nach Filter (Spiel, Element) und Sortierung (Element, Name)
 void skylanders_build_group_map(SkylandersApp* app);
 bool skylanders_group_has_game(const SkyCatalogGroup* group, uint8_t game);
+bool skylanders_group_is_supercharger_vehicle(const SkyCatalogGroup* group);
 void skylanders_settings_save(SkylandersApp* app);
 
 // CHANGED: zurueck zum Katalog-Bildschirm, wenn er im Stapel liegt, sonst zum Hauptmenue
