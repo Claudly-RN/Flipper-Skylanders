@@ -114,4 +114,4 @@ Licensed under the **GNU GPL v3**, see [LICENSE](LICENSE).
 
 ## Disclaimer
 
-Skylanders is a trademark of Activision. This project is not affiliated with or endorsed by Activision or Flipper Devices Inc. It contains **no figure dumps and no game data**, use it with figures you own. The author takes no responsibility for lost or damaged save data, make a backup of your SD card first.
+Skylanders is a trademark of Activision. This project is not affiliated with or endorsed by Activision or Flipper Devices Inc. It contains **no game data**, use it with figures you own. The author takes no responsibility for lost or damaged save data, make a backup of your SD card first.
