@@ -40,14 +40,19 @@ static void
     }
 }
 
-// CHANGED: kurzer Hinweis in der gewaehlten Zeile (kommt nach einer Sekunde): Rechts zeigt die Varianten
-static void
-    skylanders_scene_groups_hint(void* context, uint16_t index, char* out, size_t out_size) {
+// CHANGED: Stern, wenn mindestens eine Variante der Figur ein Favorit ist
+static bool skylanders_scene_groups_star(void* context, uint16_t index) {
     SkylandersApp* app = context;
-    if(index >= app->group_map_count) return;
+    if(index >= app->group_map_count) return false;
     const SkyCatalogGroup* group = sky_catalog_group(app->category, app->group_map[index]);
-    // Nur Figuren mit mehreren Varianten bekommen einen Hinweis; bei einer Variante ist OK schon die Detail-Ansicht
-    if(group && group->entry_count > 1) snprintf(out, out_size, "> Variants");
+    if(!group) return false;
+    for(uint8_t v = 0; v < group->entry_count; v++) {
+        const SkyCatalogEntry* entry = sky_catalog_entry_of(group, v);
+        if(entry && skylanders_is_favorite(app, ((uint32_t)entry->id << 16) | entry->variant)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 static void skylanders_scene_groups_select(uint16_t index, void* context) {
@@ -58,7 +63,13 @@ static void skylanders_scene_groups_select(uint16_t index, void* context) {
     view_dispatcher_send_custom_event(app->view_dispatcher, SkylandersCustomEventListPlay);
 }
 
-// CHANGED: Rechts oder langes OK: Varianten-Liste, bei nur einer Variante die Detail-Ansicht (wie OK)
+// CHANGED: Rechts tut in den Figurenlisten nichts (verbraucht nur die Taste, damit die Liste nicht blaettert)
+static void skylanders_scene_groups_right(uint16_t index, void* context) {
+    UNUSED(index);
+    UNUSED(context);
+}
+
+// CHANGED: Langes OK: Varianten-Liste, bei nur einer Variante die Detail-Ansicht (wie OK)
 static void skylanders_scene_groups_details(uint16_t index, void* context) {
     SkylandersApp* app = context;
     if(index >= app->group_map_count) return;
@@ -102,6 +113,8 @@ void skylanders_scene_groups_on_enter(void* context) {
                 element,
                 sky_game_short_name((SkyGame)app->filter_game));
         }
+    } else if(app->category == SkyCategoryItems && app->filter_superchargers) {
+        snprintf(header, sizeof(header), "Superchargers");
     } else {
         snprintf(header, sizeof(header), "%s", sky_category_name(app->category));
     }
@@ -110,12 +123,10 @@ void skylanders_scene_groups_on_enter(void* context) {
     sky_list_set_row_callback(app->list, skylanders_scene_groups_row, app);
     // CHANGED: kein Element-Symbol neben den Namen (Wunsch des Nutzers), das Symbol steht nur bei den Elementen
     sky_list_set_select_callback(app->list, skylanders_scene_groups_select, app);
-    sky_list_set_right_callback(app->list, skylanders_scene_groups_details, app);
+    sky_list_set_right_callback(app->list, skylanders_scene_groups_right, app);
+    sky_list_set_star_callback(app->list, skylanders_scene_groups_star, app);
     sky_list_set_long_callback(app->list, skylanders_scene_groups_details, app);
     sky_list_set_tag_callback(app->list, skylanders_scene_groups_tag, app);
-    sky_list_set_hint_callback(app->list, skylanders_scene_groups_hint, app);
-    furi_timer_start(
-        app->timer, furi_ms_to_ticks(300)); // Takt, damit der Hinweis nach einer Sekunde erscheint
     sky_list_set_count(app->list, app->group_map_count);
     sky_list_set_marks(app->list, app->list_marks, sizeof(app->list_marks));
     sky_list_set_index(
@@ -127,12 +138,6 @@ void skylanders_scene_groups_on_enter(void* context) {
 
 bool skylanders_scene_groups_on_event(void* context, SceneManagerEvent event) {
     SkylandersApp* app = context;
-
-    // CHANGED: Takt: Liste neu zeichnen, damit der Hinweis erscheint
-    if(event.type == SceneManagerEventTypeCustom && event.event == SkylandersCustomEventTick) {
-        sky_list_tick(app->list);
-        return true;
-    }
 
     // CHANGED: OK in der Skylanders-Liste oeffnet die Detail-Ansicht der ersten Variante (ACTIVATE und More), ohne Varianten-Liste
     if(event.type == SceneManagerEventTypeCustom && event.event == SkylandersCustomEventListPlay) {
@@ -173,8 +178,7 @@ void skylanders_scene_groups_on_exit(void* context) {
     // die Liste wird auch von anderen Szenen benutzt: Rueckrufe wieder loesen
     sky_list_set_icon_callback(app->list, NULL, NULL);
     sky_list_set_tag_callback(app->list, NULL, NULL);
-    sky_list_set_hint_callback(app->list, NULL, NULL);
-    furi_timer_stop(app->timer);
+    sky_list_set_star_callback(app->list, NULL, NULL);
     sky_list_set_right_callback(app->list, NULL, NULL);
     sky_list_set_long_callback(app->list, NULL, NULL);
 }

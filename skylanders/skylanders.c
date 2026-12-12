@@ -174,6 +174,7 @@ void skylanders_build_group_map(SkylandersApp* app) {
     app->group_map_count = 0;
     const uint16_t total = sky_catalog_category_groups(app->category);
     const bool skylanders = (app->category == SkyCategorySkylanders);
+    const bool superchargers = (app->category == SkyCategoryItems) && app->filter_superchargers;
 
     for(uint16_t g = 0; g < total && app->group_map_count < SKY_MAX_GROUPS; g++) {
         const SkyCatalogGroup* group = sky_catalog_group(app->category, g);
@@ -187,6 +188,8 @@ void skylanders_build_group_map(SkylandersApp* app) {
                 continue;
             }
         }
+        // CHANGED: Kachel Superchargers: nur Fahrzeuge und Pokale des Spiels Superchargers
+        if(superchargers && !skylanders_group_has_game(group, SkyGameSuperchargers)) continue;
         app->group_map[app->group_map_count++] = g;
     }
 
@@ -306,6 +309,30 @@ void skylanders_menu_leave(SkylandersApp* app) {
     sky_list_set_button_style(app->list, false);
     app->menu_items = NULL;
     app->menu_count = 0;
+}
+
+// CHANGED: Favoriten
+bool skylanders_is_favorite(SkylandersApp* app, uint32_t key) {
+    return sky_favorites_find(app->fav_keys, app->fav_count, key) >= 0;
+}
+
+bool skylanders_toggle_favorite(SkylandersApp* app, uint32_t key) {
+    const int32_t at = sky_favorites_find(app->fav_keys, app->fav_count, key);
+    bool now_favorite;
+    if(at >= 0) {
+        for(uint16_t i = (uint16_t)at; i + 1 < app->fav_count; i++) {
+            app->fav_keys[i] = app->fav_keys[i + 1];
+        }
+        app->fav_count--;
+        now_favorite = false;
+    } else if(app->fav_count < SKY_FAV_MAX) {
+        app->fav_keys[app->fav_count++] = key;
+        now_favorite = true;
+    } else {
+        return false; // Liste voll
+    }
+    sky_favorites_save(app->storage, app->fav_keys, app->fav_count);
+    return now_favorite;
 }
 
 // CHANGED: Zahl der verschiedenen Figuren im Index (gleiche ID und Variante zaehlen einmal, egal wie viele Kopien)
@@ -488,6 +515,7 @@ static SkylandersApp* skylanders_app_alloc(void) {
     app->notifications = furi_record_open(RECORD_NOTIFICATION);
 
     sky_storage_init(app->storage);
+    app->fav_count = sky_favorites_load(app->storage, app->fav_keys, SKY_FAV_MAX); // CHANGED
 
     app->view_dispatcher = view_dispatcher_alloc();
     app->scene_manager = scene_manager_alloc(&skylanders_scene_handlers, app);
@@ -505,6 +533,7 @@ static SkylandersApp* skylanders_app_alloc(void) {
     app->grid = sky_grid_alloc(); // CHANGED
     app->filter_game = SKY_FILTER_ALL;
     app->filter_element = SKY_FILTER_ALL;
+    app->filter_superchargers = false;
     skylanders_settings_load(app);
     app->list = sky_list_alloc();
     app->detail = sky_detail_alloc();

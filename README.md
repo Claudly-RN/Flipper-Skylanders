@@ -28,6 +28,8 @@
 | **Import / Export** | Read `.nfc` dumps from the SD card (a single file or a whole folder) and write them back out. |
 | **Edit** | Nickname, experience, gold, hero points, *max out*, randomise the UID, reset save data. |
 | **SWAP Force** | Emulate both halves, switch between them with one button. |
+| **SuperChargers** | One tile in the main menu lists all SuperChargers vehicles and trophies, ready to emulate. |
+| **Favorites** | Pin figures and open them again with one tap. |
 
 <p align="center">
   <img src="docs/images/menu.png" alt="Main menu" width="560">

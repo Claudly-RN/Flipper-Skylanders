@@ -20,6 +20,12 @@ void skylanders_scene_detail_on_enter(void* context) {
     sky_detail_set_lines(
         app->detail, app->detail_label, app->detail_value, app->detail_line_count);
     sky_detail_set_callback(app->detail, skylanders_scene_detail_callback, app);
+    {
+        const SkyCatalogEntry* fav = skylanders_current_entry(app);
+        sky_detail_set_favorite(
+            app->detail,
+            fav && skylanders_is_favorite(app, ((uint32_t)fav->id << 16) | fav->variant));
+    }
     sky_detail_reset_scroll(app->detail);
 
     view_dispatcher_switch_to_view(app->view_dispatcher, SkylandersViewDetail);

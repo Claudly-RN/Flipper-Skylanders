@@ -5,6 +5,7 @@
 #include <furi_hal_rtc.h>
 
 typedef enum {
+    SkyActionFavorite,
     SkyActionEditNickname,
     SkyActionSetXp,
     SkyActionSetMoney,
@@ -19,8 +20,14 @@ typedef enum {
 void skylanders_scene_actions_on_enter(void* context) {
     SkylandersApp* app = context;
 
-    static SkyMenuItem items[9];
+    static SkyMenuItem items[10];
     uint8_t n = 0;
+    // CHANGED: Favorit setzen oder entfernen (steht ganz oben)
+    const SkyCatalogEntry* fav_entry = skylanders_current_entry(app);
+    const bool is_fav =
+        fav_entry &&
+        skylanders_is_favorite(app, ((uint32_t)fav_entry->id << 16) | fav_entry->variant);
+    items[n++] = (SkyMenuItem){SkyActionFavorite, is_fav ? "Remove favorite" : "Add to favorites"};
     items[n++] = (SkyMenuItem){SkyActionEditNickname, "Nickname"};
     items[n++] = (SkyMenuItem){SkyActionSetXp, "Experience"};
     items[n++] = (SkyMenuItem){SkyActionSetMoney, "Gold"};
@@ -51,6 +58,17 @@ bool skylanders_scene_actions_on_event(void* context, SceneManagerEvent event) {
     if(!entry) return true;
 
     switch(event.event) {
+    case SkyActionFavorite: {
+        const uint32_t key = ((uint32_t)entry->id << 16) | entry->variant;
+        const bool was_favorite = skylanders_is_favorite(app, key);
+        skylanders_toggle_favorite(app, key);
+        // Fehler, wenn sich nichts geaendert hat (Liste voll)
+        const bool changed = (was_favorite != skylanders_is_favorite(app, key));
+        notification_message(app->notifications, changed ? &sequence_success : &sequence_error);
+        scene_manager_previous_scene(app->scene_manager);
+        return true;
+    }
+
     case SkyActionEditNickname:
         sky_figure_nickname_to_ascii(app->stats.nickname, app->text_buf, sizeof(app->text_buf));
         scene_manager_next_scene(app->scene_manager, SkylandersSceneEditNickname);

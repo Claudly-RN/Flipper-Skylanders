@@ -1,6 +1,7 @@
 ADD_SCENE(skylanders, splash, Splash)
 ADD_SCENE(skylanders, home, Home) // CHANGED
 ADD_SCENE(skylanders, index_menu, IndexMenu) // CHANGED
+ADD_SCENE(skylanders, favorites, Favorites) // CHANGED
 ADD_SCENE(skylanders, my_figures, MyFigures) // CHANGED
 ADD_SCENE(skylanders, index_copies, IndexCopies) // CHANGED
 ADD_SCENE(skylanders, index_figure, IndexFigure) // CHANGED

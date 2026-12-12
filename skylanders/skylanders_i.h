@@ -6,6 +6,7 @@
 #include "helpers/sky_nfc.h"
 #include "helpers/sky_index.h" // CHANGED
 #include "helpers/sky_listener.h" // CHANGED: eigener Emulator ohne Firmware-Patch
+#include "helpers/sky_favorites.h" // CHANGED
 #include "helpers/sky_storage.h"
 
 #include "views/sky_splash.h"
@@ -123,6 +124,7 @@ typedef struct {
     void* import_state; // CHANGED: Zustand des Imports (skylanders_scene_import.c)
     uint8_t filter_game; // CHANGED: SKY_FILTER_ALL oder SkyGame
     uint8_t filter_element; // CHANGED: SKY_FILTER_ALL oder SkyElement
+    bool filter_superchargers; // CHANGED: Items-Liste nur mit Inhalten aus Skylanders Superchargers
     bool game_first; // CHANGED: Einstellung: erst Spiel waehlen, dann Element
     uint16_t group_map
         [SKY_MAX_GROUPS]; // CHANGED: Liste der Gruppen in Anzeigereihenfolge (Position -> Gruppe)
@@ -132,6 +134,8 @@ typedef struct {
     FuriTimer* timer;
     uint32_t index_key; // CHANGED: gewaehlte Figur im Index (ID << 16 | Variante)
     uint8_t index_nuid[4]; // CHANGED: UID der gewaehlten Kopie im Index
+    uint32_t fav_keys[SKY_FAV_MAX]; // CHANGED: Favoriten (ID << 16 | Variante), aelteste zuerst
+    uint16_t fav_count;
     const SkyMenuItem* menu_items; // CHANGED: aktuelles Menue (siehe skylanders_menu_show)
     uint8_t menu_count;
 
@@ -197,6 +201,8 @@ void skylanders_menu_show(
 void skylanders_menu_leave(SkylandersApp* app);
 
 uint16_t skylanders_index_count(SkylandersApp* app); // CHANGED
+bool skylanders_is_favorite(SkylandersApp* app, uint32_t key); // CHANGED
+bool skylanders_toggle_favorite(SkylandersApp* app, uint32_t key); // CHANGED: true = jetzt Favorit
 
 bool skylanders_save_figure(SkylandersApp* app);
 

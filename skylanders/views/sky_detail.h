@@ -34,6 +34,8 @@ void sky_detail_set_lines(
     uint8_t count);
 
 void sky_detail_reset_scroll(SkyDetailView* instance);
+// CHANGED: Stern in der Kopfleiste, wenn die Figur ein Favorit ist
+void sky_detail_set_favorite(SkyDetailView* instance, bool favorite);
 
 #ifdef __cplusplus
 }

@@ -19,6 +19,7 @@ struct SkyDetailView {
 
 typedef struct {
     char title[40];
+    bool favorite; // CHANGED: Stern in der Kopfleiste
     const char (*labels)[SKY_DETAIL_LABEL_LEN];
     const char (*values)[SKY_DETAIL_VALUE_LEN];
     uint8_t count;
@@ -36,10 +37,15 @@ static void sky_detail_draw(Canvas* canvas, void* model) {
     canvas_set_font(canvas, FontSecondary);
     {
         FuriString* title = furi_string_alloc_set_str(m->title);
-        elements_string_fit_width(canvas, title, 122);
+        elements_string_fit_width(canvas, title, m->favorite ? 104 : 122);
         canvas_draw_str_aligned(
             canvas, 64, DETAIL_HEADER_H / 2, AlignCenter, AlignCenter, furi_string_get_cstr(title));
         furi_string_free(title);
+        if(m->favorite) {
+            // kleiner weisser Stern rechts in der Kopfleiste
+            static const uint8_t star7[7] = {0x08, 0x1C, 0x7F, 0x3E, 0x1C, 0x36, 0x22};
+            canvas_draw_xbm(canvas, 118, 2, 7, 7, star7);
+        }
     }
     canvas_set_color(canvas, ColorBlack);
 
@@ -71,10 +77,10 @@ static void sky_detail_draw(Canvas* canvas, void* model) {
     }
 
     // CHANGED: NFC und More> sind runde Knoepfe; More> ist durch einen senkrechten Strich abgetrennt. Der gewaehlte Knopf ist gefuellt (weisse Schrift).
-    static const uint8_t btn_x[DETAIL_BTN_N] = {2, 66};
-    static const uint8_t btn_w[DETAIL_BTN_N] = {58, 58};
-    static const char* const btn_label[DETAIL_BTN_N] = {"NFC", "More>"};
-    canvas_draw_line(canvas, 62, DETAIL_BTN_Y + 1, 62, DETAIL_BTN_Y + DETAIL_BTN_H - 2);
+    static const uint8_t btn_x[DETAIL_BTN_N] = {2, 82};
+    static const uint8_t btn_w[DETAIL_BTN_N] = {76, 44};
+    static const char* const btn_label[DETAIL_BTN_N] = {"NFC Emulate", "More>"};
+    canvas_draw_line(canvas, 80, DETAIL_BTN_Y + 1, 80, DETAIL_BTN_Y + DETAIL_BTN_H - 2);
     for(uint8_t i = 0; i < DETAIL_BTN_N; i++) {
         const bool selected = (m->focus == i);
         if(selected) {
@@ -105,22 +111,18 @@ static bool sky_detail_input(InputEvent* event, void* context) {
         with_view_model(instance->view, SkyDetailModel * m, { focus = m->focus; }, false);
         if(instance->callback) {
             instance->callback(
-                (focus == 0) ? SkyDetailActionActivate : SkyDetailActionMore,
-                instance->context);
+                (focus == 0) ? SkyDetailActionActivate : SkyDetailActionMore, instance->context);
         }
         return true;
     }
 
-    // CHANGED: Links und Rechts wechseln den Knopf (NFC, More>)
-    if(event->key == InputKeyLeft || event->key == InputKeyRight) {
-        with_view_model(
-            instance->view,
-            SkyDetailModel * m,
-            {
-                if(event->key == InputKeyRight && m->focus < DETAIL_BTN_N - 1) m->focus++;
-                if(event->key == InputKeyLeft && m->focus > 0) m->focus--;
-            },
-            true);
+    // CHANGED: Rechts oeffnet gleich das More-Menue (Aktionen), Links waehlt wieder NFC Emulate
+    if(event->key == InputKeyRight) {
+        if(instance->callback) instance->callback(SkyDetailActionMore, instance->context);
+        return true;
+    }
+    if(event->key == InputKeyLeft) {
+        with_view_model(instance->view, SkyDetailModel * m, { m->focus = 0; }, true);
         return true;
     }
 
@@ -214,4 +216,9 @@ void sky_detail_reset_scroll(SkyDetailView* instance) {
             m->focus = 0; // beim Oeffnen ist NFC gewaehlt
         },
         true);
+}
+
+void sky_detail_set_favorite(SkyDetailView* instance, bool favorite) {
+    furi_assert(instance);
+    with_view_model(instance->view, SkyDetailModel * m, { m->favorite = favorite; }, true);
 }

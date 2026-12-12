@@ -31,8 +31,8 @@ static const char* const home_labels[SkyHomeTileCount] = {
     "Emulate",
     "Import/Export",
     "Tools",
-    "-",
-    "-",
+    "Favorites",
+    "Superchargers",
 };
 
 static const uint8_t* home_icon(SkyHomeTile tile) {
@@ -45,6 +45,10 @@ static const uint8_t* home_icon(SkyHomeTile tile) {
         return sky_icon_tile_archive;
     case SkyHomeTileTools:
         return sky_icon_tile_tools;
+    case SkyHomeTileFavorites:
+        return sky_icon_tile_favorites;
+    case SkyHomeTileSuperchargers:
+        return sky_icon_tile_superchargers;
     default:
         return NULL;
     }

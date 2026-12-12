@@ -12,7 +12,9 @@ extern const uint8_t sky_icon_tile_index[28]; // 16 x 14
 extern const uint8_t sky_icon_tile_emulate[42]; // 18 x 14
 extern const uint8_t sky_icon_tile_archive[32]; // 16 x 16
 extern const uint8_t sky_icon_tile_tools[32]; // 16 x 16
+extern const uint8_t sky_icon_tile_favorites[32]; // 16 x 16
 extern const uint8_t sky_icon_tile_skylanders[32]; // 16 x 16
 extern const uint8_t sky_icon_tile_swap[32]; // 16 x 16
+extern const uint8_t sky_icon_tile_superchargers[32]; // 16 x 16, Auto mit Blitz
 extern const uint8_t sky_icon_tile_items[32]; // 16 x 16
 extern const uint8_t sky_icon_tile_packs[32]; // 16 x 16

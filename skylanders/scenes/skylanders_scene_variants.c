@@ -28,6 +28,19 @@ static void
     if(entry) snprintf(out, out_size, "%s", sky_game_name((SkyGame)entry->game));
 }
 
+// CHANGED: Stern, wenn diese Variante ein Favorit ist
+static bool skylanders_scene_variants_star(void* context, uint16_t index) {
+    SkylandersApp* app = context;
+    const SkyCatalogEntry* entry = sky_catalog_entry_of(skylanders_current_group(app), index);
+    return entry && skylanders_is_favorite(app, ((uint32_t)entry->id << 16) | entry->variant);
+}
+
+// CHANGED: Rechts tut in den Figurenlisten nichts (verbraucht nur die Taste, damit die Liste nicht blaettert)
+static void skylanders_scene_variants_right(uint16_t index, void* context) {
+    UNUSED(index);
+    UNUSED(context);
+}
+
 static void skylanders_scene_variants_select(uint16_t index, void* context) {
     SkylandersApp* app = context;
     app->variant_index = index;
@@ -52,6 +65,8 @@ void skylanders_scene_variants_on_enter(void* context) {
     sky_list_set_row_callback(app->list, skylanders_scene_variants_row, app);
     sky_list_set_select_callback(app->list, skylanders_scene_variants_select, app);
     sky_list_set_tag_callback(app->list, skylanders_scene_variants_tag, app);
+    sky_list_set_star_callback(app->list, skylanders_scene_variants_star, app);
+    sky_list_set_right_callback(app->list, skylanders_scene_variants_right, app);
     sky_list_set_count(app->list, group->entry_count);
     sky_list_set_marks(app->list, app->list_marks, sizeof(app->list_marks));
     sky_list_set_index(
@@ -80,4 +95,6 @@ void skylanders_scene_variants_on_exit(void* context) {
     scene_manager_set_scene_state(
         app->scene_manager, SkylandersSceneVariants, sky_list_get_index(app->list));
     sky_list_set_tag_callback(app->list, NULL, NULL);
+    sky_list_set_star_callback(app->list, NULL, NULL);
+    sky_list_set_right_callback(app->list, NULL, NULL);
 }

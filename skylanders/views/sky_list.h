@@ -13,6 +13,8 @@ typedef void (*SkyListSelectCallback)(uint16_t index, void* context);
 typedef void (*SkyListLongCallback)(uint16_t index, void* context);
 // CHANGED: Rechts-Taste (statt eine Seite weiterzublaettern), z. B. fuer die Varianten
 typedef void (*SkyListRightCallback)(uint16_t index, void* context);
+// CHANGED: liefert true, wenn in dieser Zeile ein kleiner Stern (Favorit) rechts neben der Zahl stehen soll
+typedef bool (*SkyListStarCallback)(void* context, uint16_t index);
 // CHANGED: liefert das Element (0 bis 11) einer Zeile fuer das Symbol vor dem Namen, -1 = kein Symbol
 typedef int16_t (*SkyListIconCallback)(void* context, uint16_t index);
 // CHANGED: Text fuer die Kopfzeile rechts zur gewaehlten Zeile (z. B. das Spiel, ausgeschrieben); leer = Position n/m
@@ -45,6 +47,7 @@ void sky_list_set_empty_text(
     const char* line_3);
 void sky_list_set_tag_callback(SkyListView* instance, SkyListTagCallback callback, void* context);
 void sky_list_set_icon_callback(SkyListView* instance, SkyListIconCallback callback, void* context);
+void sky_list_set_star_callback(SkyListView* instance, SkyListStarCallback callback, void* context);
 void sky_list_set_right_callback(
     SkyListView* instance,
     SkyListRightCallback callback,

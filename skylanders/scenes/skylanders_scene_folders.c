@@ -10,6 +10,7 @@ static void skylanders_scene_folders_callback(int32_t folder, void* context) {
     }
 
     app->category = (SkyCategory)folder;
+    app->filter_superchargers = false; // CHANGED: normale Ordner zeigen alles
     view_dispatcher_send_custom_event(app->view_dispatcher, SkylandersCustomEventFolderOpen);
 }
 

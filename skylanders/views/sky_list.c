@@ -47,6 +47,8 @@ typedef struct {
     void* tag_context; // CHANGED
     SkyListHintCallback hint_callback; // CHANGED
     void* hint_context; // CHANGED
+    SkyListStarCallback star_callback; // CHANGED: Stern fuer Favoriten
+    void* star_context; // CHANGED
     uint32_t sel_tick; // CHANGED: Zeitpunkt, seit dem dieselbe Zeile gewaehlt ist
     bool button_style; // CHANGED: Zeilen als runde Knoepfe (Menues), sonst Liste
     char empty_1[28]; // CHANGED: Text, wenn die Liste leer ist (leer = "Nothing here")
@@ -181,6 +183,13 @@ static void sky_list_draw(Canvas* canvas, void* model) {
         // CHANGED: Zahl (Badge) rechts am Rand der Zeile
         uint8_t badge_w = 0;
         uint8_t badge_right = LIST_RIGHT - 3;
+        // CHANGED: Stern fuer Favoriten ganz rechts, die Zahl und der Hinweis rutschen nach links
+        if(m->star_callback && m->star_callback(m->star_context, index)) {
+            static const uint8_t star7[7] = {0x08, 0x1C, 0x7F, 0x3E, 0x1C, 0x36, 0x22};
+            canvas_draw_xbm(canvas, badge_right - 6, y + (LIST_ROW_H - 7) / 2, 7, 7, star7);
+            badge_right = (uint8_t)(badge_right - 9);
+            badge_w = 9;
+        }
         if(badge[0]) {
             badge_w = (uint8_t)(badge_w + canvas_string_width(canvas, badge) + 4);
             canvas_draw_str_aligned(
@@ -512,4 +521,16 @@ void sky_list_set_empty_text(
 void sky_list_set_button_style(SkyListView* instance, bool button_style) {
     furi_assert(instance);
     with_view_model(instance->view, SkyListModel * m, { m->button_style = button_style; }, true);
+}
+
+void sky_list_set_star_callback(SkyListView* instance, SkyListStarCallback callback, void* context) {
+    furi_assert(instance);
+    with_view_model(
+        instance->view,
+        SkyListModel * m,
+        {
+            m->star_callback = callback;
+            m->star_context = context;
+        },
+        true);
 }
